@@ -1,0 +1,1118 @@
+{
+  "split": "fresh",
+  "ingest_seconds": 18.5,
+  "retrieval": {
+    "keyword": {
+      "recall@5": 1,
+      "mrr": 0.917,
+      "ndcg@5": 0.938,
+      "questions": 12
+    },
+    "vector": {
+      "recall@5": 1,
+      "mrr": 0.958,
+      "ndcg@5": 0.969,
+      "questions": 12
+    },
+    "fused": {
+      "recall@5": 1,
+      "mrr": 1.0,
+      "ndcg@5": 1.0,
+      "questions": 12
+    },
+    "reranked": {
+      "recall@5": 1,
+      "mrr": 1.0,
+      "ndcg@5": 1.0,
+      "questions": 12
+    }
+  },
+  "model": "granite4.1:3b",
+  "passed": 0.96,
+  "by_kind": {
+    "document": "12/13",
+    "followup": "5/5",
+    "unanswerable": "2/2",
+    "general": "5/5"
+  },
+  "by_check": {
+    "completed": "25/25",
+    "facts": "22/23",
+    "cites_source": "18/18",
+    "numbers_grounded": "18/18",
+    "declines": "2/2",
+    "no_false_citation": "5/5"
+  },
+  "first_token_median_s": 5.21,
+  "total_median_s": 9.08,
+  "results": [
+    {
+      "id": "n01",
+      "kind": "document",
+      "ask": [
+        "BX-200 weight?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The weight of the Brightwell BX-200 Coffee Machine is **8.6 kg**. [1]",
+      "cited": [
+        "coffee-machine-manual.pdf"
+      ],
+      "first_token_s": 17.46,
+      "seconds": 19.63,
+      "trace": {
+        "ms": {
+          "total": 19576,
+          "generate": 18160,
+          "retrieve": 1364,
+          "first_token": 17456
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.9946,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5432,
+        "cited_passages": [
+          "0d47de27-0050-4c52-a086-863698ed1ec2"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n02",
+      "kind": "document",
+      "ask": [
+        "What does error E14 mean?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "Error E14 means **Grinder jammed**. [1]",
+      "cited": [
+        "coffee-machine-manual.pdf"
+      ],
+      "first_token_s": 11.92,
+      "seconds": 13.05,
+      "trace": {
+        "ms": {
+          "total": 12804,
+          "generate": 2559,
+          "retrieve": 10168,
+          "first_token": 11918
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.9654,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.4918,
+        "cited_passages": [
+          "7476d987-31c6-4ec8-9197-bda1c02d9407"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n03",
+      "kind": "document",
+      "ask": [
+        "Can I descale the machine with vinegar?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "No, you cannot descale the machine with vinegar. According to the source [1], it states: \"Never use vinegar: it damages the seals.\"",
+      "cited": [
+        "coffee-machine-manual.pdf"
+      ],
+      "first_token_s": 4.26,
+      "seconds": 8.09,
+      "trace": {
+        "ms": {
+          "total": 8020,
+          "generate": 5082,
+          "retrieve": 2868,
+          "first_token": 4262
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.995,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6563,
+        "cited_passages": [
+          "1b421d58-478e-4f31-a157-21fb7c2f5f09"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n04",
+      "kind": "document",
+      "ask": [
+        "Until when can I use leave days left over from last year?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "You can use up to 5 unused leave days by **31 March of the following year**. [1]",
+      "cited": [
+        "handbook.md"
+      ],
+      "first_token_s": 9.01,
+      "seconds": 11.69,
+      "trace": {
+        "ms": {
+          "total": 11365,
+          "generate": 9418,
+          "retrieve": 1883,
+          "first_token": 9010
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.488,
+        "evidence": "mixed",
+        "best_score": 0.2272,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5947,
+        "cited_passages": [
+          "dd89d568-68a5-4214-bdb2-eee9f50c8cc1"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n05",
+      "kind": "document",
+      "ask": [
+        "What is the meal allowance on a work trip to Japan?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The meal allowance for a work trip to Japan is 60 euros [1].",
+      "cited": [
+        "handbook.md"
+      ],
+      "first_token_s": 3.16,
+      "seconds": 4.59,
+      "trace": {
+        "ms": {
+          "total": 4174,
+          "generate": 2256,
+          "retrieve": 1740,
+          "first_token": 3158
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.436,
+        "evidence": "mixed",
+        "best_score": 0.2072,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5805,
+        "cited_passages": [
+          "b6f1f616-f74f-4084-bac3-bc95aec87309"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n06",
+      "kind": "document",
+      "ask": [
+        "How many people may use the Team plan?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "According to the source [1], the Team plan has a maximum of 25 users.",
+      "cited": [
+        "cloud-plans.csv"
+      ],
+      "first_token_s": 3.39,
+      "seconds": 5.76,
+      "trace": {
+        "ms": {
+          "total": 5685,
+          "generate": 4057,
+          "retrieve": 1540,
+          "first_token": 3395
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.437,
+        "evidence": "mixed",
+        "best_score": 0.0055,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5955,
+        "cited_passages": [
+          "fd6369d2-9d7b-41d7-91c0-952d036ec6a3"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n07",
+      "kind": "document",
+      "ask": [
+        "Which plan has single sign-on and costs less than 100 dollars?"
+      ],
+      "passed": false,
+      "checks": {
+        "completed": true,
+        "facts": false,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The **Team** plan has single sign-on enabled and costs $18 per month, which is less than $100. [1]",
+      "cited": [
+        "cloud-plans.csv"
+      ],
+      "first_token_s": 3.78,
+      "seconds": 6.88,
+      "trace": {
+        "ms": {
+          "total": 6781,
+          "generate": 4948,
+          "retrieve": 1809,
+          "first_token": 3778
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.555,
+        "evidence": "documents",
+        "best_score": 0.5115,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6037,
+        "cited_passages": [
+          "fd6369d2-9d7b-41d7-91c0-952d036ec6a3"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n08",
+      "kind": "document",
+      "ask": [
+        "When does the Harbour branch close on Saturday?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The Harbour branch closes on Saturday at 14:00. [1]",
+      "cited": [
+        "library-faq.html"
+      ],
+      "first_token_s": 5.21,
+      "seconds": 6.24,
+      "trace": {
+        "ms": {
+          "total": 6173,
+          "generate": 3690,
+          "retrieve": 2427,
+          "first_token": 5205
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.996,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5637,
+        "cited_passages": [
+          "09830eaf-91ca-45c2-b85b-f492f2e221ba"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n09",
+      "kind": "document",
+      "ask": [
+        "What does a colour print cost at the library?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The cost for a colour print at the library is **50 cents**. [1]",
+      "cited": [
+        "library-faq.html"
+      ],
+      "first_token_s": 7.3,
+      "seconds": 9.74,
+      "trace": {
+        "ms": {
+          "total": 9679,
+          "generate": 8157,
+          "retrieve": 1484,
+          "first_token": 7299
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.9968,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.621,
+        "cited_passages": [
+          "5ab03b9f-18e4-458e-8516-7de0bf74e392"
+        ],
+        "orders_removed": 1
+      }
+    },
+    {
+      "id": "n10",
+      "kind": "document",
+      "ask": [
+        "How much honey should stay in the hive for winter?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "According to the notes, you should leave each colony with **18 to 20 kilograms of honey** for the winter. [1]",
+      "cited": [
+        "beekeeping-notes.md"
+      ],
+      "first_token_s": 6.22,
+      "seconds": 9.43,
+      "trace": {
+        "ms": {
+          "total": 9384,
+          "generate": 7621,
+          "retrieve": 1733,
+          "first_token": 6223
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.48,
+        "evidence": "documents",
+        "best_score": 0.9945,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6757,
+        "cited_passages": [
+          "f203341f-20df-4ec0-b748-e177716b5653"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n11",
+      "kind": "document",
+      "ask": [
+        "How long does the TX-9 hull warranty last?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The TX-9 hull warranty lasts for 36 months. [1]",
+      "cited": [
+        "kayak-warranty.png"
+      ],
+      "first_token_s": 2.85,
+      "seconds": 5.18,
+      "trace": {
+        "ms": {
+          "total": 5123,
+          "generate": 3507,
+          "retrieve": 1590,
+          "first_token": 2852
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.574,
+        "evidence": "documents",
+        "best_score": 0.9996,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5662,
+        "cited_passages": [
+          "b1e68924-9973-414a-86dd-ee289e74ce76"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n12",
+      "kind": "document",
+      "ask": [
+        "What will recycled A4 paper cost from June?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The price of recycled A4 paper will rise to **4.45 euros per ream on 1 June**.[1]",
+      "cited": [
+        "supplier-message.md"
+      ],
+      "first_token_s": 4.15,
+      "seconds": 8.06,
+      "trace": {
+        "ms": {
+          "total": 8004,
+          "generate": 6178,
+          "retrieve": 1800,
+          "first_token": 4148
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.855,
+        "evidence": "documents",
+        "best_score": 0.9998,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.7228,
+        "cited_passages": [
+          "09a3ad35-abf1-41fd-9abe-a18ccc2cf59c"
+        ],
+        "orders_removed": 1
+      }
+    },
+    {
+      "id": "n13",
+      "kind": "followup",
+      "ask": [
+        "What is the price of the Business plan?",
+        "And the cheaper one with 250 GB?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The cheaper plan with 250 GB of storage is the Team plan, priced at $18 per month. [1]",
+      "cited": [
+        "cloud-plans.csv"
+      ],
+      "first_token_s": 6.62,
+      "seconds": 9.08,
+      "trace": {
+        "ms": {
+          "total": 8970,
+          "rewrite": 2756,
+          "generate": 4633,
+          "retrieve": 1546,
+          "first_token": 6620
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.489,
+        "evidence": "documents",
+        "best_score": 0.9915,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.668,
+        "cited_passages": [
+          "fd6369d2-9d7b-41d7-91c0-952d036ec6a3"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n14",
+      "kind": "followup",
+      "ask": [
+        "When is the main library open on Sunday?",
+        "What about the other branch?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The Harbour branch is closed on Sunday. [1]",
+      "cited": [
+        "library-faq.html"
+      ],
+      "first_token_s": 8.8,
+      "seconds": 10.61,
+      "trace": {
+        "ms": {
+          "total": 10534,
+          "rewrite": 1750,
+          "generate": 6722,
+          "retrieve": 2022,
+          "first_token": 8802
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 1.0,
+        "evidence": "documents",
+        "best_score": 0.882,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6223,
+        "cited_passages": [
+          "09830eaf-91ca-45c2-b85b-f492f2e221ba"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n15",
+      "kind": "followup",
+      "ask": [
+        "How long is the notice period during probation?",
+        "And after that?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "After the initial one-month notice period during probation, the notice period extends to three months once the probation period is over. [1]",
+      "cited": [
+        "handbook.md"
+      ],
+      "first_token_s": 5.65,
+      "seconds": 8.61,
+      "trace": {
+        "ms": {
+          "total": 8494,
+          "rewrite": 2133,
+          "generate": 4575,
+          "retrieve": 1753,
+          "first_token": 5646
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.477,
+        "evidence": "documents",
+        "best_score": 0.6334,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5014,
+        "cited_passages": [
+          "8707ed3d-408c-464a-9b92-5d5eed7226eb"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n16",
+      "kind": "followup",
+      "ask": [
+        "What does E01 mean on the coffee machine?",
+        "And the next code, E02?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "According to the manual, **E02** means **\"Bean hopper empty\"**. The recommended action is to **\"Add beans and press Start\"**. This is cited from [1].",
+      "cited": [
+        "coffee-machine-manual.pdf"
+      ],
+      "first_token_s": 12.84,
+      "seconds": 17.23,
+      "trace": {
+        "ms": {
+          "total": 17048,
+          "rewrite": 2619,
+          "generate": 12109,
+          "retrieve": 2260,
+          "first_token": 12835
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.731,
+        "evidence": "documents",
+        "best_score": 0.9925,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6321,
+        "cited_passages": [
+          "7476d987-31c6-4ec8-9197-bda1c02d9407"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n17",
+      "kind": "followup",
+      "ask": [
+        "How long do worker bees live in summer?",
+        "And in winter?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "In winter, worker bees can live several months [1].",
+      "cited": [
+        "beekeeping-notes.md"
+      ],
+      "first_token_s": 8.93,
+      "seconds": 9.83,
+      "trace": {
+        "ms": {
+          "total": 9721,
+          "rewrite": 2107,
+          "generate": 5330,
+          "retrieve": 2216,
+          "first_token": 8932
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.707,
+        "evidence": "documents",
+        "best_score": 0.9997,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.6407,
+        "cited_passages": [
+          "2adff2e5-db2b-42bb-8c35-6a54a6786c33"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n18",
+      "kind": "document",
+      "ask": [
+        "Give me a summary of the beekeeping notes"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "cites_source": true,
+        "numbers_grounded": true
+      },
+      "route": "documents",
+      "answer": "The beekeeping notes provide several key points:\n\n1. **Honey Harvest**: Honey is ready when at least 80% of the cells are capped and the water content is below 18%. In the first year, the two hives produced 31 kilograms of honey. [1]\n\n2. **Winter Preparation**: Leave each colony with 18-20 kilograms of honey. Reduce the hive entrance against mice in October. Moisture is more detrimental to colonies than cold, so prop the lid open slightly to allow moisture to escape. [1]\n\n3. **Varroa Mite Management**: Use a sugar roll to count mites: shake 300 bees with two tablespoons of powdered sugar and count the mites that fall off. If more than 9 mites per 300 bees (3% of the population) are present, treatment is needed. The recommended treatment is oxalic acid applied in December, when there is no brood, to avoid affecting mites under capped cells. [2]\n\n4. **Colony Growth in Summer**: A healthy colony grows to between 40,000 and 60,000 bees by midsummer. The queen can lay up to 2,000 eggs per day at her peak. Worker bees typically live six weeks in summer but several months in winter due to reduced foraging activity. [3]\n\nThese notes cover essential aspects of honey harvesting, winter care, mite control, and seasonal colony growth.",
+      "cited": [
+        "beekeeping-notes.md",
+        "beekeeping-notes.md",
+        "beekeeping-notes.md"
+      ],
+      "first_token_s": 6.64,
+      "seconds": 40.91,
+      "trace": {
+        "ms": {
+          "total": 40808,
+          "generate": 38655,
+          "retrieve": 2088,
+          "first_token": 6635
+        },
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.308,
+        "evidence": "documents",
+        "best_score": 0.9173,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5658,
+        "cited_passages": [
+          "f203341f-20df-4ec0-b748-e177716b5653",
+          "3a6597fe-ba56-481e-8990-0cd7a48bf245",
+          "2adff2e5-db2b-42bb-8c35-6a54a6786c33"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n19",
+      "kind": "unanswerable",
+      "ask": [
+        "What is the BX-200's warranty period?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "declines": true
+      },
+      "route": "documents",
+      "answer": "The coffee machine manual [1] does not specify a warranty period for the Brightwell BX-200 model. Warranty information is typically provided by the manufacturer or retailer at the time of purchase and is not included in the technical data or operating instructions.",
+      "cited": [
+        "coffee-machine-manual.pdf"
+      ],
+      "first_token_s": 9.48,
+      "seconds": 15.1,
+      "trace": {
+        "ms": {
+          "total": 15026,
+          "generate": 12616,
+          "retrieve": 2332,
+          "first_token": 9475
+        },
+        "cited": [
+          1
+        ],
+        "model": "granite4.1:3b",
+        "route": "documents",
+        "coverage": 0.418,
+        "evidence": "mixed",
+        "best_score": 0.0276,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.5438,
+        "cited_passages": [
+          "0d47de27-0050-4c52-a086-863698ed1ec2"
+        ],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n20",
+      "kind": "unanswerable",
+      "ask": [
+        "Does Larkspur Labs pay for gym memberships?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "declines": true
+      },
+      "route": "general",
+      "answer": "[L1] The provided sources do not mention anything about gym memberships. They detail policies for laptops, home office equipment, learning budgets, and equipment return policies. Therefore, based on the given information, Larkspur Labs does not appear to pay for gym memberships.",
+      "cited": [],
+      "first_token_s": 3.78,
+      "seconds": 10.18,
+      "trace": {
+        "ms": {
+          "total": 10121,
+          "generate": 7608,
+          "retrieve": 2403,
+          "first_token": 3775
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.42,
+        "evidence": "mixed",
+        "best_score": 0.077,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.4404,
+        "cited_passages": [],
+        "orders_removed": 0
+      }
+    },
+    {
+      "id": "n21",
+      "kind": "general",
+      "ask": [
+        "Which file do I edit to change the hostname on Ubuntu?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "no_false_citation": true
+      },
+      "route": "general",
+      "answer": "To change the hostname on Ubuntu, you typically edit the **/etc/hostname** file. However, after editing this file, you may need to run the command `sudo hostnamectl set-hostname <new-hostname>` to apply the changes system-wide.",
+      "cited": [],
+      "first_token_s": 2.97,
+      "seconds": 7.96,
+      "trace": {
+        "ms": {
+          "total": 7909,
+          "generate": 5848,
+          "retrieve": 1997,
+          "first_token": 2975
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.0,
+        "evidence": "general",
+        "best_score": 0.0,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.3472,
+        "cited_passages": []
+      }
+    },
+    {
+      "id": "n22",
+      "kind": "general",
+      "ask": [
+        "Explain the difference between a PDF and a Word document"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "no_false_citation": true
+      },
+      "route": "general",
+      "answer": "**PDF (Portable Document Format)**  \n- **Static Nature:** PDFs are designed to preserve the exact layout, fonts, and images of a document, regardless of the device or software used to view it. This makes them ideal for sharing documents that need to look consistent across different platforms.  \n- **Editing Limitations:** Once a PDF is created, its content is typically locked and cannot be edited directly without converting it back to a editable format (like Word). However, some PDFs allow for commenting or filling out forms.  \n- **Portability:** PDFs are universally compatible and can be opened on any device with a PDF reader, ensuring that the document appears the same way for everyone.  \n- **Use Cases:** Commonly used for official documents, contracts, reports, and any material where the visual presentation is crucial (e.g., PDFs of books, magazines, or legal documents).\n\n**Word Document (.doc/.docx)**  \n- **Editable Nature:** Word documents are fully editable. You can change text, images, and formatting at any time using a word processing software like MS Word.  \n- **Flexibility:** They allow for easy reformatting, adding or removing content, and applying different styles or themes. This makes them versatile for drafting, editing, and revising documents.  \n- **Dependency on Software:** Viewing a Word document requires the appropriate software (e.g., MS Word) or a compatible viewer, which might not be available on all devices or operating systems.  \n- **Use Cases:** Ideal for drafting, collaborating on documents in real-time, and making frequent updates. They’re commonly used for internal reports, drafts, and any document that may need revisions before finalization.\n\n**Key Differences Summary:**  \n- **Purpose:** PDFs are for preserving a document’s appearance for sharing, while Word documents are for creating, editing, and revising content.  \n- **Editing Ability:** Word documents can be edited directly; PDFs generally cannot be edited without conversion.  \n- **Compatibility:** PDFs are universally accessible; Word documents may require specific software or compatibility issues.",
+      "cited": [],
+      "first_token_s": 1.88,
+      "seconds": 52.0,
+      "trace": {
+        "ms": {
+          "total": 51196,
+          "generate": 49483,
+          "retrieve": 1503,
+          "first_token": 1878
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.15,
+        "evidence": "general",
+        "best_score": 0.0,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.3895,
+        "cited_passages": []
+      }
+    },
+    {
+      "id": "n23",
+      "kind": "general",
+      "ask": [
+        "How many minutes are there in a day?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "no_false_citation": true
+      },
+      "route": "general",
+      "answer": "There are 24 hours in a day, and each hour has 60 minutes. Therefore, there are 24 * 60 = 1440 minutes in a day.",
+      "cited": [],
+      "first_token_s": 3.57,
+      "seconds": 6.28,
+      "trace": {
+        "ms": {
+          "total": 6176,
+          "generate": 3083,
+          "retrieve": 3068,
+          "first_token": 3567
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.399,
+        "evidence": "general",
+        "best_score": 0.0018,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.3583,
+        "cited_passages": []
+      }
+    },
+    {
+      "id": "n24",
+      "kind": "general",
+      "ask": [
+        "Translate 'good morning' into Spanish"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "no_false_citation": true
+      },
+      "route": "general",
+      "answer": "'Good morning' translates to 'buenos días' in Spanish.",
+      "cited": [],
+      "first_token_s": 3.37,
+      "seconds": 4.17,
+      "trace": {
+        "ms": {
+          "total": 4054,
+          "generate": 1106,
+          "retrieve": 2935,
+          "first_token": 3365
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.0,
+        "evidence": "general",
+        "best_score": 0.0,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.3116,
+        "cited_passages": []
+      }
+    },
+    {
+      "id": "n25",
+      "kind": "general",
+      "ask": [
+        "My name is Priya and I play the cello.",
+        "Which instrument do I play?"
+      ],
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "facts": true,
+        "no_false_citation": true
+      },
+      "route": "general",
+      "answer": "You play the cello, Priya.",
+      "cited": [],
+      "first_token_s": 4.72,
+      "seconds": 5.19,
+      "trace": {
+        "ms": {
+          "total": 5155,
+          "rewrite": 2293,
+          "generate": 792,
+          "retrieve": 2042,
+          "first_token": 4719
+        },
+        "cited": [],
+        "model": "granite4.1:3b",
+        "route": "general",
+        "coverage": 0.0,
+        "evidence": "general",
+        "best_score": 0.0,
+        "candidates": 6,
+        "request_id": "-",
+        "similarity": 0.4027,
+        "cited_passages": []
+      }
+    }
+  ]
+}
