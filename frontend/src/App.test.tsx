@@ -227,6 +227,11 @@ it("uploads a file and deletes it only after asking", async () => {
   await user.click(await screen.findByRole("button", { name: "Documents" }));
   const dialog = within(screen.getByRole("dialog", { name: "Documents" }));
   await dialog.findByText("No files yet.");
+  const huge = new File([], "huge.txt");
+  Object.defineProperty(huge, "size", { value: 21 * 1024 * 1024 });
+  await user.upload(dialog.getByTestId("file-input"), huge);
+  expect(await dialog.findByText("huge.txt: Files can be at most 20 MB.")).toBeVisible();
+  expect(calls.some((c) => c.route === "POST /documents")).toBe(false);
   await user.upload(dialog.getByTestId("file-input"), new File(["hello"], "plan.txt"));
   expect(await dialog.findByText("Ready · 2 KB")).toBeVisible();
   await user.click(dialog.getByRole("button", { name: "Delete plan.txt" }));

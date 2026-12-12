@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import { ErrorBoundary } from "./ErrorBoundary";
 import "./styles/base.css";
 import "./styles/landing.css";
+import "./styles/auth.css";
 import "./styles/chat.css";
 
 const root = document.getElementById("root");

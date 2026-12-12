@@ -10,9 +10,12 @@
   --accent: #09175d;
   --on-accent: #ffffff;
   --accent-soft: #e6e9f6;
+  --spark: #ff5a3c;
+  --panel: #09175d;
   --danger: #b90704;
   --on-danger: #ffffff;
   --shadow: 0 12px 40px rgb(9 23 93 / 18%);
+  --lift: 0 8px 28px rgb(9 23 93 / 9%);
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -26,9 +29,11 @@
   --accent: #b4c0ff;
   --on-accent: #0a1040;
   --accent-soft: #1b2148;
+  --panel: #10184a;
   --danger: #ff8a80;
   --on-danger: #2b0000;
   --shadow: 0 12px 40px rgb(0 0 0 / 60%);
+  --lift: 0 8px 28px rgb(0 0 0 / 45%);
 }
 
 *,
@@ -149,6 +154,11 @@ textarea::placeholder {
   min-height: 1.9rem;
   padding: 0.1rem 0.75rem;
   font-size: 0.85rem;
+}
+.button-large {
+  min-height: 3rem;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .icon-button {
   display: inline-grid;
@@ -287,12 +297,6 @@ textarea::placeholder {
 .dialog-body > * {
   min-width: 0;
 }
-.auth-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
 .danger-zone {
   padding-top: 1rem;
   border-top: 1px solid var(--line);
@@ -372,6 +376,7 @@ td {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

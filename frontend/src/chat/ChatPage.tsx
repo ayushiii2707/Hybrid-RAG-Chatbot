@@ -1,4 +1,4 @@
-import { ArrowDown, Menu, X } from "lucide-react";
+import { ArrowDown, Calculator, FileText, Mail, Menu, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AccountDialog } from "../account/AccountDialog";
 import { api } from "../api/client";
@@ -6,6 +6,7 @@ import type { Mode, Source, User } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { DocumentsDialog } from "../documents/DocumentsDialog";
 import { errorText } from "../ui/errorText";
+import { OrbitMark } from "../ui/Orbit";
 import { useMediaQuery } from "../ui/useMediaQuery";
 import { Composer } from "./Composer";
 import { MessageView } from "./MessageView";
@@ -18,9 +19,9 @@ import { useRoute } from "./useRoute";
 const AdminDialog = lazy(() => import("../account/AdminDialog"));
 
 const IDEAS = [
-  "Explain compound interest with an example",
-  "Summarise the documents I uploaded",
-  "Write a polite email asking for an update",
+  { icon: Calculator, text: "Explain compound interest with an example" },
+  { icon: FileText, text: "Summarise the documents I uploaded" },
+  { icon: Mail, text: "Write a polite email asking for an update" },
 ];
 
 export default function ChatPage({ user }: { user: User }) {
@@ -137,15 +138,17 @@ export default function ChatPage({ user }: { user: User }) {
           <div className="messages-inner">
             {messages.length === 0 && phase === "idle" && !openId && (
               <section className="welcome">
+                <OrbitMark />
                 <h1>What would you like to know?</h1>
                 <p className="muted">
                   Ask about anything. Add documents and answers will show where they came from.
                 </p>
                 <ul>
-                  {IDEAS.map((idea) => (
-                    <li key={idea}>
-                      <button type="button" className="chip" onClick={() => void ask(idea)}>
-                        {idea}
+                  {IDEAS.map(({ icon: Icon, text }) => (
+                    <li key={text}>
+                      <button type="button" className="idea" onClick={() => void ask(text)}>
+                        <Icon aria-hidden />
+                        {text}
                       </button>
                     </li>
                   ))}

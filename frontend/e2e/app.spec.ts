@@ -52,6 +52,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
+    await expect(page.getByRole("button", { name: /get started/i })).toBeVisible();
     await checkAccessibility(page);
     await noSidewaysScroll(page);
     await page.getByRole("button", { name: /get started/i }).click();

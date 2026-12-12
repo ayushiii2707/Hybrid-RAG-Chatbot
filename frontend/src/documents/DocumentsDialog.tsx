@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import type { Collection, DocumentInfo, User } from "../api/types";
 import { ConfirmButton } from "../ui/ConfirmButton";
 import { Dialog } from "../ui/Dialog";
-import { useDocuments } from "./useDocuments";
+import { MAX_MB, useDocuments } from "./useDocuments";
 
 const TYPES = ".pdf,.docx,.txt,.md,.html,.csv,.png,.jpg,.jpeg";
 
@@ -78,7 +78,7 @@ export function DocumentsDialog({ user, onClose }: { user: User; onClose: () => 
         <Upload aria-hidden />
         <p>Drop files here, or choose them from your device.</p>
         <p className="muted small">
-          PDF, Word, text, Markdown, HTML, CSV or pictures, up to 20 MB.
+          PDF, Word, text, Markdown, HTML, CSV or pictures, up to {MAX_MB} MB.
         </p>
         <div className="row">
           {mine.length > 1 && (

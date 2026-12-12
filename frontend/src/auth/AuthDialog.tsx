@@ -1,3 +1,4 @@
+import { Check, KeyRound, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
@@ -5,6 +6,7 @@ import type { Session } from "../api/types";
 import { Dialog } from "../ui/Dialog";
 import { errorText } from "../ui/errorText";
 import { Field } from "../ui/Field";
+import { OrbitArt, OrbitMark } from "../ui/Orbit";
 import { useAuth } from "./AuthContext";
 
 type Step = "login" | "register" | "verify" | "forgot" | "reset";
@@ -16,6 +18,14 @@ const TITLES: Record<Step, string> = {
   forgot: "Reset your password",
   reset: "Choose a new password",
 };
+const SUBTITLES: Record<Step, string> = {
+  login: "Pick up where you left off.",
+  register: "It takes less than a minute.",
+  verify: "The code is in your inbox.",
+  forgot: "We will email you a code.",
+  reset: "Use the code we emailed you.",
+};
+const MIN_PASSWORD = 10;
 const ACTIONS: Record<Step, string> = {
   login: "Sign in",
   register: "Create account",
@@ -104,7 +114,20 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
 
   const newPassword = step === "register" || step === "reset";
   return (
-    <Dialog title={TITLES[step]} onClose={onClose}>
+    <Dialog
+      title={TITLES[step]}
+      onClose={onClose}
+      aside={
+        <div className="auth-aside">
+          <OrbitArt />
+          <p className="auth-brand">
+            <OrbitMark /> Relatus
+          </p>
+          <p className="auth-line">Ask anything. See where the answer came from.</p>
+        </div>
+      }
+    >
+      <p className="muted auth-subtitle">{SUBTITLES[step]}</p>
       <form ref={form} onSubmit={(event) => void submit(event)} className="stack" key={step}>
         <p role="status" className="notice" hidden={!notice}>
           {notice}
@@ -112,6 +135,8 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         {step === "register" && (
           <Field
             label="Name"
+            icon={<UserRound aria-hidden />}
+            placeholder="What should we call you?"
             autoComplete="name"
             required
             maxLength={120}
@@ -122,6 +147,8 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         {step !== "verify" && (
           <Field
             label="Email"
+            icon={<Mail aria-hidden />}
+            placeholder="you@example.com"
             type="email"
             autoComplete="username"
             required
@@ -132,6 +159,7 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         {(step === "verify" || step === "reset") && (
           <Field
             label="6-digit code"
+            icon={<KeyRound aria-hidden />}
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="\d{6}"
@@ -144,11 +172,19 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         {(step === "login" || newPassword) && (
           <Field
             label={step === "reset" ? "New password" : "Password"}
+            icon={<LockKeyhole aria-hidden />}
             type="password"
             autoComplete={newPassword ? "new-password" : "current-password"}
             required
-            minLength={newPassword ? 10 : undefined}
-            hint={newPassword ? "At least 10 characters. A few random words work well." : undefined}
+            minLength={newPassword ? MIN_PASSWORD : undefined}
+            hint={
+              newPassword && (
+                <span className="password-hint" data-met={password.length >= MIN_PASSWORD}>
+                  <Check aria-hidden /> At least {MIN_PASSWORD} characters. A few random words work
+                  well.
+                </span>
+              )
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -156,16 +192,19 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         <p role="alert" className="error" hidden={!error}>
           {error}
         </p>
-        <button type="submit" className="button button-primary" disabled={busy}>
+        <button type="submit" className="button button-primary button-large" disabled={busy}>
           {busy ? "One moment…" : ACTIONS[step]}
         </button>
       </form>
       <nav className="auth-links" aria-label="Other options">
         {step === "login" && (
           <>
-            <button type="button" className="link" onClick={() => go("register")}>
-              Create an account
-            </button>
+            <span>
+              <span className="muted">New here?</span>{" "}
+              <button type="button" className="link" onClick={() => go("register")}>
+                Create an account
+              </button>
+            </span>
             <button type="button" className="link" onClick={() => go("forgot")}>
               Forgot password?
             </button>

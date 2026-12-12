@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Conversation, User } from "../api/types";
 import { ConfirmButton } from "../ui/ConfirmButton";
+import { OrbitMark } from "../ui/Orbit";
 import { ThemeToggle } from "../ui/theme";
 
 interface Props {
@@ -86,6 +87,9 @@ export function Sidebar(props: Props) {
   const { user, conversations, currentId, search, onSearch, onOpen, onPanel, onSignOut } = props;
   return (
     <>
+      <header className="sidebar-brand">
+        <OrbitMark /> Relatus
+      </header>
       <button type="button" className="button new-chat" onClick={() => onOpen(null)}>
         <SquarePen aria-hidden /> New chat
       </button>

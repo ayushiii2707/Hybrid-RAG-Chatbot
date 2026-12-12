@@ -1,11 +1,12 @@
-import { ArrowUp, Paperclip, Square } from "lucide-react";
+import { ArrowUp, ChevronDown, FileText, Globe, Paperclip, Sparkles, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import type { Mode } from "../api/types";
 
-const MODES: Record<Mode, { label: string; hint: string }> = {
-  auto: { label: "Auto", hint: "Uses your documents when they help" },
-  documents: { label: "Documents only", hint: "Answers only from your documents" },
-  general: { label: "General", hint: "Ignores your documents" },
+const MODES: Record<Mode, { icon: LucideIcon; label: string; hint: string }> = {
+  auto: { icon: Sparkles, label: "Auto", hint: "Uses your documents when they help" },
+  documents: { icon: FileText, label: "Documents only", hint: "Answers only from your documents" },
+  general: { icon: Globe, label: "General", hint: "Ignores your documents" },
 };
 const MAX_CHARS = 8000;
 
@@ -39,6 +40,7 @@ export function Composer({ busy, stopping, mode, onMode, onSend, onStop, onAttac
     input.current?.focus();
   };
 
+  const ModeIcon = MODES[mode].icon;
   return (
     <form
       className="composer"
@@ -75,17 +77,21 @@ export function Composer({ busy, stopping, mode, onMode, onSend, onStop, onAttac
         </button>
         <label className="mode">
           <span className="sr-only">Answer from</span>
-          <select
-            value={mode}
-            title={MODES[mode].hint}
-            onChange={(event) => onMode(event.target.value as Mode)}
-          >
-            {Object.entries(MODES).map(([value, { label }]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <span className="mode-pill">
+            <ModeIcon aria-hidden />
+            <select
+              value={mode}
+              title={MODES[mode].hint}
+              onChange={(event) => onMode(event.target.value as Mode)}
+            >
+              {Object.entries(MODES).map(([value, { label }]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden />
+          </span>
           <span className="muted small mode-hint">{MODES[mode].hint}</span>
         </label>
         {busy ? (

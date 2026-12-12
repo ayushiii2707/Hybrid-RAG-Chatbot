@@ -82,6 +82,16 @@
   background: var(--accent-soft);
 }
 
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 0.6rem 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
 .chat {
   display: flex;
   flex: 1;
@@ -122,18 +132,49 @@
 .welcome {
   display: grid;
   gap: 0.75rem;
-  padding-top: 20vh;
+  padding-top: 14vh;
+}
+.welcome .orbit-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 0 0.5rem -0.3rem;
+  color: var(--accent);
 }
 .welcome h1 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
   line-height: 1.15;
   letter-spacing: -0.03em;
 }
 .welcome ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.idea {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--raised);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    translate 0.15s ease;
+}
+.idea svg {
+  color: var(--accent);
+}
+.idea:hover {
+  border-color: var(--accent);
+  translate: 0 -2px;
 }
 .chip {
   display: inline-flex;
@@ -158,17 +199,26 @@
 .message-user {
   justify-self: end;
   max-width: 85%;
-  padding: 0.65rem 1.1rem;
-  border-radius: 20px 20px 4px;
-  background: var(--accent-soft);
+  padding: 0.7rem 1.15rem;
+  border-radius: 22px 22px 6px;
+  background: var(--panel);
+  color: #ffffff;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .message-assistant {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.message-mark {
+  color: var(--accent);
+}
+.message-body {
+  display: grid;
   gap: 0.6rem;
 }
-.message-assistant > * {
+.message-body > * {
   min-width: 0;
 }
 .message-actions {
@@ -329,10 +379,12 @@ button.citation:hover {
   padding-bottom: 0.6rem;
 }
 .composer {
-  padding: 0.75rem;
+  padding: 0.9rem 0.75rem 0.7rem;
   border: 1px solid var(--control);
-  border-radius: 22px;
+  border-radius: 26px;
   background: var(--raised);
+  box-shadow: var(--lift);
+  transition: border-color 0.15s ease;
 }
 .composer:focus-within {
   border-color: var(--accent);
@@ -342,7 +394,8 @@ button.citation:hover {
   display: block;
   width: 100%;
   max-height: 12rem;
-  padding: 0.15rem 0.5rem 0.6rem;
+  padding: 0.15rem 0.6rem 0.75rem;
+  font-size: 1.05rem;
   border: 0;
   outline: 0;
   background: none;
@@ -360,11 +413,33 @@ button.citation:hover {
   gap: 0.6rem;
   min-width: 0;
 }
+.mode-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.mode-pill svg {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--accent);
+  pointer-events: none;
+}
+.mode-pill svg:last-child {
+  right: 0.7rem;
+  left: auto;
+}
 .mode select {
-  min-height: 2.1rem;
-  padding: 0.1rem 0.6rem;
+  min-height: 2.25rem;
+  padding: 0.1rem 2.1rem 0.1rem 2.1rem;
+  appearance: none;
+  border-color: transparent;
   border-radius: 999px;
-  font-size: 0.85rem;
+  background: var(--accent-soft);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.mode select:hover {
+  border-color: var(--accent);
 }
 .send-button {
   display: grid;
@@ -375,6 +450,15 @@ button.citation:hover {
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
+  transition: scale 0.15s ease;
+}
+.send-button:hover:not(:disabled) {
+  scale: 1.07;
+}
+.send-button:disabled {
+  background: var(--accent-soft);
+  color: var(--muted);
+  opacity: 1;
 }
 .disclaimer {
   margin-top: 0.5rem;

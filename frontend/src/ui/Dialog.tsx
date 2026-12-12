@@ -7,10 +7,12 @@ interface Props {
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  /** Shown beside the content, or above it on small screens. */
+  aside?: ReactNode;
 }
 
 /** A native modal dialog: the browser keeps focus inside, closes it on Escape and restores focus after. */
-export function Dialog({ title, onClose, children, wide = false }: Props) {
+export function Dialog({ title, onClose, children, wide = false, aside }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -23,20 +25,23 @@ export function Dialog({ title, onClose, children, wide = false }: Props) {
   return (
     <dialog
       ref={ref}
-      className={wide ? "dialog dialog-wide" : "dialog"}
+      className={`dialog ${wide ? "dialog-wide" : ""} ${aside ? "dialog-split" : ""}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <header className="dialog-header">
-        <h2 id={titleId}>{title}</h2>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
-          <X aria-hidden />
-        </button>
-      </header>
-      <div className="dialog-body">{children}</div>
+      {aside}
+      <div className="dialog-main">
+        <header className="dialog-header">
+          <h2 id={titleId}>{title}</h2>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
+            <X aria-hidden />
+          </button>
+        </header>
+        <div className="dialog-body">{children}</div>
+      </div>
     </dialog>
   );
 }

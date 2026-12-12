@@ -3,6 +3,9 @@ import { api } from "../api/client";
 import type { Collection, DocumentInfo } from "../api/types";
 import { errorText } from "../ui/errorText";
 
+// Keep the same as the server's MAX_UPLOAD_MB.
+export const MAX_MB = Number(import.meta.env.VITE_MAX_UPLOAD_MB ?? 20);
+
 export function useDocuments() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [documents, setDocuments] = useState<DocumentInfo[] | null>(null);
@@ -51,6 +54,8 @@ export function useDocuments() {
       form.set("file", file);
       if (collectionId) form.set("collection_id", collectionId);
       try {
+        // Some hosts cut off large uploads before the server can explain the limit.
+        if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Files can be at most ${MAX_MB} MB.`);
         await api("/documents", { method: "POST", body: form });
       } catch (error) {
         setErrors((shown) => [...shown, `${file.name}: ${errorText(error)}`]);
