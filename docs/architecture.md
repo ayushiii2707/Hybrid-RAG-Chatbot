@@ -33,13 +33,23 @@ answer) or *General*.
 | Chat | `backend/app/chat` | Routing, prompts, memory, citations, the filter against hidden orders |
 | Retrieval | `backend/app/retrieval` | Both searches, fusion, reranking, whole-document overviews |
 | Ingestion | `backend/app/ingestion` | Reading files, OCR, splitting; runs as its own worker process |
-| Models | `backend/app/llm` | Ollama or any OpenAI-compatible server, plus test models |
+| Models | `backend/app/llm` | Ollama or any OpenAI-compatible server, with an optional second model for when the first reaches its limit; plus test models |
 | Accounts | `backend/app/auth` | Sign-in, sessions, codes, rate limits, audit log |
 | Web app | `frontend/src` | React, one folder per feature |
 
 PostgreSQL holds everything: accounts, conversations, files, passages, vectors, the job queue and rate limits.
 One database means one backup, one transaction when a document is replaced or deleted, and permission checks in
 the same query as the search.
+
+## Hosted version
+
+The same code runs on Vercel, with four differences that settings switch on:
+
+- The server stops between requests, so a file is read while its upload waits instead of by a background worker.
+- There is no model server. Embeddings come from a smaller version of the same model inside the backend
+  (`EMBEDDING_PROVIDER=onnx`), and answers from a hosted open-weight model.
+- The database is updated when the server starts. Servers that start together take turns.
+- Daily limits for the whole site keep it inside a free plan: questions, and passages read from files.
 
 ## Decisions, and where they come from
 
@@ -66,7 +76,7 @@ the same query as the search.
 - Text in documents is untrusted. Sentences that give orders to an AI are removed before the model sees them,
   sources are marked as quotations, and the model has no tools, so it cannot act.
 - Answers are shown without raw HTML or images, so an answer cannot load a tracking address.
-- `ENVIRONMENT=production` refuses to start with a weak signing key, without email, or with test models.
+- `ENVIRONMENT=production` refuses to start with a weak signing key, with test models, or without email unless `ALLOW_NO_EMAIL` accepts that.
 
 No filter stops every injected instruction. Treat answers about documents from strangers with care.
 

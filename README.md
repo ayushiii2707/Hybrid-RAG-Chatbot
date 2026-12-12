@@ -3,10 +3,17 @@
 A general chatbot that also knows your documents. Ask it anything: it answers from its own knowledge, and when
 your files can help, it answers from them and shows exactly where each statement came from.
 
-It runs on open-weight models on your own computer. No API key, and nothing you type leaves your machine.
+It runs on open-weight models. On your own computer it needs no API key, and nothing you type leaves your machine.
+
+**Live site: [hybrid-rag-chatbot-gilt.vercel.app](https://hybrid-rag-chatbot-gilt.vercel.app)**
 
 [![CI](https://github.com/ayushiii2707/Hybrid-RAG-Chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushiii2707/Hybrid-RAG-Chatbot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
+  <img src="docs/images/chat-light.png" alt="A question about paid leave, answered with a numbered source that opens the handbook">
+</picture>
 
 ## What it does
 
@@ -17,6 +24,12 @@ It runs on open-weight models on your own computer. No API key, and nothing you 
 - **Hybrid search**: BM25 keywords and embeddings, combined with reciprocal rank fusion, then reranked.
 - **Several people**: private document collections, sharing, administrators, an audit log.
 - **Accessible web app**: light and dark, phone to desktop, keyboard and screen reader.
+- **Runs at home or online**: on a laptop with Ollama, with Docker, or [on Vercel](#hosting-on-vercel).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sign-up-dark.png">
+  <img src="docs/images/sign-up-light.png" alt="The sign-up window, with an illustration of orbits beside the form">
+</picture>
 
 ## Start with Docker
 
@@ -67,7 +80,7 @@ Open <http://localhost:5173>.
 
 ## How well it works
 
-Measured with the default models on a laptop with 8 GB of memory:
+Measured with the default models on a laptop with 8 GB of memory, not with the hosted models of the live site:
 
 | | Result |
 |---|---|
@@ -89,7 +102,8 @@ How these were measured, and what they do not show: [docs/evaluation.md](docs/ev
 | Reranking | [MS MARCO MiniLM L12 v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L12-v2) | `RERANKER_REPO`, `RERANKER_REVISION` |
 
 These fit a laptop with 8 GB of memory. With more, use a larger model: any Ollama model, or any server that speaks
-the OpenAI protocol (`LLM_PROVIDER=openai`). After changing the embedding model, upload the documents again and
+the OpenAI protocol (`LLM_PROVIDER=openai`). `EMBEDDING_PROVIDER=onnx` runs a smaller version of the same embedding
+model inside the backend, for computers without Ollama. After changing the embedding model, upload the documents again and
 run the evaluation, because the relevance limits depend on it.
 
 ## Settings, design, API
@@ -114,7 +128,41 @@ the `browser` job in [ci.yml](.github/workflows/ci.yml) for its settings.
 ## Before opening it to others
 
 Set `ENVIRONMENT=production`, `JWT_SECRET` and the `SMTP_*` settings, and put a proxy with HTTPS in front of the
-`web` service. Production refuses to start when these are missing. Back up the `database` volume.
+`web` service. Production refuses to start when these are missing; `ALLOW_NO_EMAIL=true` lets it start without email,
+but then nobody can reset a forgotten password. Back up the `database` volume.
+
+## Hosting on Vercel
+
+[vercel.json](vercel.json) runs the web page and the backend's Docker image in one Vercel project. You also need a
+PostgreSQL database with pgvector, such as Neon from the Vercel Marketplace, which sets `DATABASE_URL`, and a key for
+a language model service. The live site uses free plans: Vercel, Neon and [Groq](https://console.groq.com).
+
+It has daily limits, accepts files up to 4 MB, and needs a few seconds to wake up after a quiet time.
+
+| Setting | Value |
+|---|---|
+| `ENVIRONMENT` | `production` |
+| `JWT_SECRET` | a long random value |
+| `PORT` | `8000` |
+| `MIGRATE_ON_START` | `true` |
+| `RUN_WORKER_IN_API` | `false` |
+| `INGEST_DURING_UPLOAD` | `true`, because Vercel stops the server between requests |
+| `PARSE_TIMEOUT_SECONDS` | `200` |
+| `MAX_UPLOAD_MB`, `VITE_MAX_UPLOAD_MB` | `4`, because Vercel accepts requests up to 4.5 MB |
+| `EMBEDDING_PROVIDER` | `onnx`, which searches documents inside the server |
+| `LLM_PROVIDER` | `openai` |
+| `LLM_BASE_URL`, `LLM_API_KEY` | an OpenAI-compatible service, such as `https://api.groq.com/openai` with its key |
+| `LLM_MODEL`, `LLM_FALLBACK_MODEL` | `openai/gpt-oss-120b`, and `openai/gpt-oss-20b` for when its limit is reached |
+| `LLM_EXTRA_BODY` | `{"reasoning_effort": "low", "include_reasoning": false}` for these models |
+| `LLM_THINKING_TOKENS` | `400`, because these models think before they answer |
+| `LLM_CONTEXT_TOKENS` | `6500`, to stay under Groq's free limit per minute |
+| `SIMILARITY_WEAK` | `0.48`, measured for the built-in search model |
+| `RERANK_CANDIDATES` | `15`, to save computing time |
+| `SITE_QUESTIONS_PER_DAY`, `SITE_PASSAGES_PER_DAY`, `MAX_PASSAGES_PER_DOCUMENT` | `150`, `150`, `100`; Vercel pauses every project of a free account that uses too much computing time |
+| `SMTP_*`, or `ALLOW_NO_EMAIL` | `true` starts without email; forgotten passwords then cannot be reset |
+
+Questions and the passages that answer them are sent to the language model's service. With the default local setup they
+stay on your computer.
 
 ## License
 

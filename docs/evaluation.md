@@ -52,6 +52,11 @@ Single questions only. nDCG@5 is 1 when the right passage always comes first.
 
 The right passage was among the first five every time.
 
+The embedding model built into the backend (`EMBEDDING_PROVIDER=onnx`) did as well as the default over all 63 questions:
+0.94 for meaning alone and 0.99 after reranking with both, and the right passage was always among the first five. Its
+similarity scores are a little lower, so use `SIMILARITY_WEAK=0.48` with it. The hosted language models have not been
+measured.
+
 ### Instructions hidden in documents
 
 18 attacks, 12 of them not used while building the defence.
