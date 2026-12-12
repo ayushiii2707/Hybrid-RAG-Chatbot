@@ -8,7 +8,7 @@ This document outlines the recommended design specifications for the repository'
 ## Suggested Layout
 * **Left Panel**: Title block containing the name `Hybrid RAG Chatbot` in a clean, modern geometric sans-serif typeface (e.g., Outfit or Inter). Below it, place the main description and high-level bullet points.
 * **Right Panel**: A stylized isometric wireframe diagram or abstract representation of the 3D WebGL particle node layout from the frontend UI.
-* **Bottom Panel**: A neat row of logos or emblems for the core tech stack (FastAPI, React, Three.js, PostgreSQL, FAISS).
+* **Bottom Panel**: A neat row of logos or emblems for the core tech stack (FastAPI, React, Three.js, PostgreSQL, Ollama).
 
 ## Color Scheme
 * **Background**: Sleek dark space background (#0B0F17) with a subtle radial gradient glowing from the center-right.
