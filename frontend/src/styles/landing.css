@@ -1,0 +1,107 @@
+.landing {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100%;
+  overflow: hidden;
+}
+.landing-scene,
+.landing-veil {
+  position: absolute;
+  inset: 0;
+}
+.landing-veil {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 92%) 0%,
+    rgb(255 255 255 / 88%) 60%,
+    rgb(225 227 235 / 70%) 100%
+  );
+  transition: opacity 0.8s ease;
+}
+[data-theme="dark"] .landing-veil {
+  opacity: 0;
+}
+.wordmark {
+  position: absolute;
+  top: 1.75rem;
+  left: 8%;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.landing-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  gap: 8%;
+  padding: 6rem 8%;
+  /* Keeps the words readable where particles pass behind them. */
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 10px var(--bg),
+    0 0 18px var(--bg);
+}
+.pill {
+  text-shadow: none;
+}
+.landing h1 {
+  min-height: 3.3em;
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.landing-side {
+  display: grid;
+  justify-items: start;
+  gap: 2.5rem;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 2.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.1rem;
+  font-weight: 500;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pill:hover {
+  transform: translateY(-3px);
+}
+.pill[data-ready="true"] {
+  animation: nudge 1.2s ease-in-out 0.4s 1;
+}
+@keyframes nudge {
+  25% {
+    transform: translateY(-9px) scale(1.03);
+  }
+  50% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+}
+.theme-fab {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--control);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text);
+}
+@media (max-width: 800px) {
+  .landing-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
