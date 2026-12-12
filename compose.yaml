@@ -1,0 +1,96 @@
+# docker compose up --build            uses Ollama installed on this computer (fastest on a Mac)
+# docker compose --profile ollama up   also runs Ollama in a container
+#
+# Settings come from .env; see .env.example.
+
+x-backend: &backend
+  build: ./backend
+  image: relatus-backend
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://ragchat:${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}@db:5432/ragchat
+    LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
+    EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-http://host.docker.internal:11434}
+    RUN_WORKER_IN_API: "false"
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ragchat
+      POSTGRES_DB: ragchat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ragchat"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    volumes: [models:/models]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/live')"]
+      interval: 10s
+      start_period: 60s
+
+  # Reads uploaded files. Kept apart from the API so a hostile or huge file cannot slow the chat down.
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.ingestion.worker"]
+    mem_limit: 2g
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: ./frontend
+    image: relatus-web
+    # Only reachable from this computer. Put a TLS proxy in front before opening it to others.
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:0.35.0
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+
+  ollama-models:
+    profiles: [ollama]
+    image: ollama/ollama:0.35.0
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        until ollama list >/dev/null 2>&1; do sleep 1; done
+        ollama pull ${LLM_MODEL:-granite4.1:3b} && ollama pull ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+    depends_on: [ollama]
+
+volumes:
+  database:
+  models:
+  ollama:

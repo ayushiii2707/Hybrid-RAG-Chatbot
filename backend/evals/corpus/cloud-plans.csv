@@ -1,0 +1,5 @@
+Plan,Monthly price (USD),Storage,Max users,Support response,Single sign-on,Audit log retention
+Starter,0,5 GB,3,Community forum only,No,None
+Team,18,250 GB,25,Within 24 hours,No,30 days
+Business,49,2 TB,200,Within 4 hours,Yes,1 year
+Enterprise,Custom,Unlimited,Unlimited,Within 30 minutes,Yes,7 years

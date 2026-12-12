@@ -1,21 +1,21 @@
 # GitHub Repository Profile Metadata
 
 ## Repository Description
-> Production-ready Hybrid RAG Chatbot using FastAPI, FAISS, BM25, PostgreSQL, React & Three.js with authentication, hybrid retrieval, reranking, and secure REST APIs.
+> A general chatbot that also answers from your documents, with citations. Open-weight models on your own computer, hybrid search (BM25 + vectors), reranking, FastAPI, PostgreSQL and React.
 
 ## Repository Topics
 - `rag`
 - `retrieval-augmented-generation`
+- `chatbot`
+- `hybrid-search`
+- `bm25`
+- `pgvector`
+- `reranking`
+- `ollama`
+- `local-llm`
+- `open-weights`
 - `fastapi`
+- `postgresql`
 - `react`
 - `typescript`
-- `postgresql`
-- `faiss`
-- `bm25`
-- `nlp`
-- `chatbot`
-- `rest-api`
-- `machine-learning`
-- `python`
 - `threejs`
-- `authentication`
