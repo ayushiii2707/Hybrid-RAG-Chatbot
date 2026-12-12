@@ -11,7 +11,7 @@ from typing import Any, Literal, Protocol, TypedDict
 import httpx
 
 from app.config import Settings, get_settings
-from app.errors import ModelUnavailable
+from app.errors import ModelBusy, ModelUnavailable
 from app.llm.http import open_stream
 
 logger = logging.getLogger(__name__)
@@ -105,12 +105,25 @@ class OpenAICompatibleChatModel(_HttpChatModel):
     def stream(
         self, messages: list[ChatMessage], *, max_tokens: int | None = None, temperature: float | None = None
     ) -> Iterator[str]:
+        fallback = self.settings.llm_fallback_model
+        try:
+            yield from self._stream(self.name, messages, max_tokens, temperature)
+        except ModelBusy:  # raised before any text, so nothing is repeated
+            if not fallback:
+                raise
+            yield from self._stream(fallback, messages, max_tokens, temperature)
+
+    def _stream(
+        self, name: str, messages: list[ChatMessage], max_tokens: int | None, temperature: float | None
+    ) -> Iterator[str]:
         body = {
-            "model": self.name,
+            "model": name,
             "messages": messages,
             "stream": True,
-            "max_tokens": max_tokens or self.settings.llm_max_output_tokens,
+            "max_tokens": (max_tokens or self.settings.llm_max_output_tokens)
+            + self.settings.llm_thinking_tokens,
             "temperature": self.settings.llm_temperature if temperature is None else temperature,
+            **self.settings.llm_extra_body,
         }
         with self._slot(), open_stream(self.client, "/v1/chat/completions", body) as response:
             finished = False

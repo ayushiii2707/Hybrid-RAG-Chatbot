@@ -135,6 +135,8 @@ def resend_code(body: EmailIn, db: Db, tasks: BackgroundTasks) -> NoticeOut:
 @router.post("/forgot-password", status_code=202, dependencies=[Depends(limit_auth)])
 def forgot_password(body: EmailIn, request: Request, db: Db, tasks: BackgroundTasks) -> NoticeOut:
     """The reply is the same whether or not the account exists."""
+    if not get_settings().can_send_codes:
+        raise AppError(503, "no_email", "This site cannot send emails, so passwords cannot be reset here.")
     enforce(db, f"code:{body.email.lower()}", 5, 3600)
     user = service.find_user(db, body.email)
     if user and user.is_active:

@@ -1,5 +1,6 @@
 """Text embeddings."""
 
+import threading
 from functools import lru_cache
 from typing import Any, Protocol
 
@@ -77,9 +78,71 @@ class HttpEmbedder:
             return False
 
 
-@lru_cache
+class OnnxEmbedder:
+    """The same model family as the default, made smaller and run by ONNX Runtime in this process."""
+
+    def __init__(self, settings: Settings) -> None:
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+
+        self.settings = settings
+        self.name = f"{settings.embedding_repo}/{settings.embedding_file}"
+
+        def fetch(filename: str) -> str:
+            return hf_hub_download(settings.embedding_repo, filename, revision=settings.embedding_revision)
+
+        self.tokenizer = Tokenizer.from_file(fetch("tokenizer.json"))
+        self.tokenizer.enable_truncation(settings.embedding_context_tokens)
+        options = ort.SessionOptions()
+        options.enable_cpu_mem_arena = False  # gives memory back after each passage
+        self.session = ort.InferenceSession(
+            fetch(settings.embedding_file), options, providers=["CPUExecutionProvider"]
+        )
+        # The export can continue a text it has already read. Here every text starts from nothing.
+        self.empty = {
+            i.name: np.zeros((1, i.shape[1], 0, i.shape[3]), np.float16 if "16" in i.type else np.float32)
+            for i in self.session.get_inputs()
+            if i.name.startswith("past_key_values")
+        }
+        self._lock = threading.Lock()  # one text at a time keeps memory use flat
+
+    def _embed(self, text: str) -> list[float]:
+        ids = self.tokenizer.encode(text).ids
+        feed = {
+            "input_ids": np.array([ids], dtype=np.int64),
+            "attention_mask": np.ones((1, len(ids)), dtype=np.int64),
+            "position_ids": np.arange(len(ids), dtype=np.int64)[None],
+        }
+        with self._lock:
+            states = self.session.run(["last_hidden_state"], feed | self.empty)[0]
+        vector = np.asarray(states[0, -1], dtype=np.float32)  # this model puts the meaning in the last token
+        normalised: list[float] = (vector / max(float(np.linalg.norm(vector)), 1e-12)).tolist()
+        return normalised
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self._embed(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed(self.settings.embedding_query_prefix + text)
+
+    def healthy(self) -> bool:
+        return True
+
+
+_lock = threading.Lock()
+
+
 def get_embedder() -> Embedder:
+    with _lock:  # loading takes seconds; do it once
+        return _build()
+
+
+@lru_cache
+def _build() -> Embedder:
     settings = get_settings()
+    if settings.embedding_provider == "onnx":
+        return OnnxEmbedder(settings)
     if settings.embedding_provider == "fake":
         from app.llm.fakes import FakeEmbedder
 

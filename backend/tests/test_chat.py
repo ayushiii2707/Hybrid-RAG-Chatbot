@@ -340,3 +340,11 @@ def test_chat_is_rate_limited(alice, monkeypatch):
     monkeypatch.setattr(get_settings(), "chat_requests_per_minute", 2)
     codes = [alice.client.post("/api/chat", json={"content": "hi"}).status_code for _ in range(6)]
     assert 429 in codes
+
+
+def test_site_stops_at_its_daily_number_of_questions(alice, bob, monkeypatch):
+    monkeypatch.setattr(get_settings(), "site_questions_per_day", 1)
+    assert alice.client.post("/api/chat", json={"content": "hi"}).status_code == 200
+    refused = bob.client.post("/api/chat", json={"content": "hi"})
+    assert refused.status_code == 429
+    assert refused.json()["error"]["code"] == "site_limit"

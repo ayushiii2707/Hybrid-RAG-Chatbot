@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 
-from app.auth import service
+from app.auth import mailer, service
 from app.config import Settings, get_settings
 from app.db.models import AuditEvent, User
 from app.db.session import session_scope
@@ -228,6 +228,22 @@ def test_production_refuses_unsafe_settings():
         Settings(environment="production", jwt_secret="x" * 40, _env_file=None)
     with pytest.raises(ValueError, match="tests only"):
         Settings(environment="production", jwt_secret="x" * 40, smtp_host="mail", _env_file=None)
+    with pytest.raises(ValueError, match="REQUIRE_EMAIL_VERIFICATION"):
+        Settings(
+            environment="production",
+            jwt_secret="x" * 40,
+            allow_no_email=True,
+            require_email_verification=True,
+            _env_file=None,
+        )
+
+
+def test_a_site_without_email_says_so_and_never_logs_codes(alice, client, monkeypatch, caplog):
+    monkeypatch.setattr(get_settings(), "environment", "production")
+    response = client.post("/api/auth/forgot-password", json={"email": alice.email})
+    assert response.status_code == 503 and "cannot send emails" in response.json()["error"]["message"]
+    mailer.send_email("a@example.com", "Your code", "Your code is 123456")
+    assert "123456" not in caplog.text
 
 
 def test_development_key_is_random():

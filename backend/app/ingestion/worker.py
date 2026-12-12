@@ -12,10 +12,11 @@ from pathlib import PurePath
 
 from sqlalchemy import delete, func, insert, select, text, update
 
+from app.auth.rate_limit import enforce
 from app.config import get_settings
 from app.db.models import Chunk, Document
 from app.db.session import session_scope
-from app.errors import ModelUnavailable
+from app.errors import AppError, ModelUnavailable
 from app.ingestion.blocks import ParsedDocument, ParseError, estimate_tokens
 from app.ingestion.chunker import chunk, readable_name
 from app.ingestion.parsers import parse
@@ -24,7 +25,6 @@ from app.retrieval.embedder import BATCH, Embedder, get_embedder
 
 logger = logging.getLogger(__name__)
 
-PARSE_TIMEOUT = 600
 MAINTENANCE_SECONDS = 3600
 
 _CLAIM = text(
@@ -45,7 +45,7 @@ def parse_isolated(media_type: str, data: bytes) -> ParsedDocument:
     """Parses in a separate process: a crash or hang there cannot take the service down."""
     pool = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"))
     try:
-        return pool.submit(parse, media_type, data).result(timeout=PARSE_TIMEOUT)
+        return pool.submit(parse, media_type, data).result(timeout=get_settings().parse_timeout_seconds)
     except BrokenProcessPool as exc:
         raise ParseError("This file could not be read: it crashed the parser.") from exc
     except FutureTimeout as exc:
@@ -75,6 +75,18 @@ def _finish(document_id: uuid.UUID, status: str, error: str | None) -> None:
         )
 
 
+def _check_size(passages: int) -> None:
+    settings = get_settings()
+    if passages > settings.max_passages_per_document:
+        raise ParseError("This file has too much text. Please split it into smaller files.")
+    if settings.site_passages_per_day:
+        try:
+            with session_scope() as db:
+                enforce(db, "site:passages", settings.site_passages_per_day, 24 * 3600, passages)
+        except AppError as exc:
+            raise ParseError("This site has read as many files as it can today. Try again tomorrow.") from exc
+
+
 def process(document_id: uuid.UUID, embedder: Embedder | None = None) -> None:
     """Everything slow happens first; the old passages are swapped for the new ones in one transaction."""
     settings = get_settings()
@@ -90,6 +102,7 @@ def process(document_id: uuid.UUID, embedder: Embedder | None = None) -> None:
     parsed = parse_isolated(row.media_type, row.content)
     title = PurePath(row.filename).stem.replace("_", " ").replace("-", " ")
     passages = chunk(parsed, settings.chunk_tokens, settings.chunk_overlap_tokens)
+    _check_size(len(passages))
     texts = [passage.search_text(readable_name(title)) for passage in passages]
     vectors: list[list[float]] = []
     for start in range(0, len(texts), BATCH):
@@ -155,6 +168,13 @@ def run_once() -> bool:
         DOCUMENTS.labels("ready").inc()
         logger.info("Processed document %s in %.1fs", document_id, time.perf_counter() - started)
     return True
+
+
+def run_pending() -> None:
+    """Processes everything that is waiting, for hosts without a permanent worker."""
+    while run_once():
+        pass
+    maintain()
 
 
 def _retry_or_fail(document_id: uuid.UUID, reason: str) -> None:

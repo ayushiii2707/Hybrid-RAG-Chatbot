@@ -17,6 +17,7 @@ from app.auth.service import audit
 from app.config import get_settings
 from app.db.models import Collection, Document, User
 from app.errors import AppError, not_found
+from app.ingestion import worker
 from app.ingestion.parsers import detect_type
 from app.retrieval.hybrid import accessible_collections
 
@@ -59,6 +60,15 @@ def _own_document(db: Db, user: User, document_id: uuid.UUID) -> Document:
     if document is None or db.get_one(Collection, document.collection_id).owner_id != user.id:
         raise not_found("Document")
     return document
+
+
+def _queue(db: Db, document: Document) -> DocumentOut:
+    """Hands the saved file to the worker, or reads it now where no worker can run."""
+    db.commit()
+    if get_settings().ingest_during_upload:
+        worker.run_pending()
+    db.refresh(document)
+    return DocumentOut.model_validate(document)
 
 
 def _safe_name(filename: str | None) -> str:
@@ -170,9 +180,7 @@ def upload_document(
     except IntegrityError as exc:
         raise AppError(409, "duplicate", "This file is already in the collection.") from exc
     audit(db, "document.uploaded", user.id, client_ip(request), document=str(document.id))
-    db.commit()
-    db.refresh(document)
-    return DocumentOut.model_validate(document)
+    return _queue(db, document)
 
 
 @router.delete("/documents/{document_id}", status_code=204)
@@ -189,6 +197,4 @@ def retry_document(document_id: uuid.UUID, user: CurrentUser, db: Db) -> Documen
     if document.status != "failed":
         raise AppError(409, "not_failed", "Only failed documents can be retried.")
     document.status, document.error, document.attempts = "queued", None, 0
-    db.commit()
-    db.refresh(document)
-    return DocumentOut.model_validate(document)
+    return _queue(db, document)

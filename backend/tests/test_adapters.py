@@ -13,9 +13,10 @@ from app import cli
 from app.auth import mailer, service
 from app.config import Settings, get_settings
 from app.db.session import session_scope
-from app.errors import ModelUnavailable
+from app.errors import ModelBusy, ModelUnavailable
 from app.ingestion import worker
-from app.retrieval.embedder import HttpEmbedder
+from app.llm.chat_models import OpenAICompatibleChatModel
+from app.retrieval.embedder import HttpEmbedder, OnnxEmbedder
 from app.retrieval.reranker import OnnxReranker
 
 
@@ -148,3 +149,43 @@ def test_worker_loop_survives_errors_and_stops(monkeypatch):
     thread.join(timeout=20)
     assert not thread.is_alive()
     assert len(rounds) == 2
+
+
+def test_fallback_model_answers_when_the_first_reaches_its_limit(monkeypatch):
+    monkeypatch.setattr("app.llm.http.time.sleep", lambda _: None)
+    asked = []
+
+    def server(request):
+        body = json.loads(request.content)
+        assert body["max_tokens"] == 1024 + 400
+        asked.append(body["model"])
+        if asked[-1] == "large":
+            return httpx.Response(429, text="limit reached")
+        chunk = {"choices": [{"delta": {"content": "Hi"}, "finish_reason": "stop"}]}
+        return httpx.Response(200, text=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n")
+
+    def ask(fallback):
+        model = OpenAICompatibleChatModel(
+            Settings(llm_model="large", llm_fallback_model=fallback, llm_thinking_tokens=400)
+        )
+        model.client = httpx.Client(base_url="http://model", transport=httpx.MockTransport(server))
+        return "".join(model.stream([{"role": "user", "content": "Hello"}]))
+
+    assert ask("small") == "Hi"
+    assert asked[-1] == "small"
+    with pytest.raises(ModelBusy, match="usage limit"):
+        ask("")
+
+
+def test_built_in_embedder_uses_the_last_token_and_adds_the_prefix_to_questions():
+    embedder = object.__new__(OnnxEmbedder)
+    embedder.settings = Settings(embedding_query_prefix="Q: ")
+    embedder.tokenizer = SimpleNamespace(encode=lambda text: SimpleNamespace(ids=list(range(len(text)))))
+    states = lambda ids: np.array([[[3.0 * i, 4.0 * i] for i in ids[0]]])  # noqa: E731
+    embedder.session = SimpleNamespace(run=lambda _, feed: [states(feed["input_ids"])])
+    embedder.empty, embedder._lock = {}, threading.Lock()
+    assert np.allclose(embedder.embed_documents(["abc", "abcd"]), [[0.6, 0.8]] * 2)
+    lengths = []
+    embedder._embed = lambda text: lengths.append(text) or [1.0]
+    embedder.embed_query("why")
+    assert lengths == ["Q: why"]

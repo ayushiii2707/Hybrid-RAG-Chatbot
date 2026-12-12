@@ -4,7 +4,9 @@
 # Settings come from .env; see .env.example.
 
 x-backend: &backend
-  build: ./backend
+  build:
+    context: ./backend
+    target: app
   image: relatus-backend
   env_file:
     - path: .env

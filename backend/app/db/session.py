@@ -19,6 +19,8 @@ def get_engine() -> Engine:
         max_overflow=settings.database_pool_size,
         pool_pre_ping=True,
         pool_recycle=1800,
+        # Prepared statements break behind connection poolers such as PgBouncer.
+        connect_args={"prepare_threshold": None},
     )
 
 

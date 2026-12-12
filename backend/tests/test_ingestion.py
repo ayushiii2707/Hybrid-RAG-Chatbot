@@ -12,6 +12,7 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Table, T
 from sqlalchemy import select, text
 
 from app.api.documents import _safe_name
+from app.config import get_settings
 from app.db.models import Chunk
 from app.db.session import session_scope
 from app.errors import ModelUnavailable
@@ -315,3 +316,25 @@ def test_every_passage_of_a_pdf_keeps_the_document_title():
     passages = chunk(parse("application/pdf", buffer.getvalue()), limit=320, overlap=48)
     assert {p.section.split(" > ")[-1] for p in passages} == {"First use", "Technical data"}
     assert all(p.section.startswith("Brightwell BX-200 Kettle > ") for p in passages)
+
+
+def test_files_can_be_read_during_the_upload(alice, monkeypatch):
+    monkeypatch.setattr(get_settings(), "ingest_during_upload", True)
+    document = alice.upload("notes.txt", "Read without a worker.").json()
+    assert document["status"] == "ready" and document["chunk_count"] == 1
+
+
+def test_long_files_and_the_daily_limit_explain_themselves(alice, monkeypatch):
+    settings = get_settings()
+
+    def outcome(name, words):
+        alice.upload(name, " ".join(f"{name}{i}" for i in range(words)))
+        worker.run_once()
+        found = next(d for d in alice.client.get("/api/documents").json() if d["filename"] == name)
+        return found["error"] or found["status"]
+
+    monkeypatch.setattr(settings, "max_passages_per_document", 2)
+    assert "too much text" in outcome("long.txt", 3000)
+    monkeypatch.setattr(settings, "site_passages_per_day", 1)
+    assert outcome("first.txt", 10) == "ready"
+    assert "today" in outcome("second.txt", 10)

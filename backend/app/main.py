@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 from app.api import admin, auth, chat, documents
 from app.api.deps import Db
@@ -164,7 +164,7 @@ def _add_operations(app: FastAPI) -> None:
         try:
             db.execute(text("SELECT 1 FROM alembic_version"))
             database = True
-        except OperationalError:
+        except DBAPIError:  # also when the tables are missing
             database = False
         checks = {
             "database": database,

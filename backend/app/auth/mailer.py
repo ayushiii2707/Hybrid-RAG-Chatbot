@@ -11,8 +11,10 @@ logger = logging.getLogger(__name__)
 
 def send_email(to: str, subject: str, body: str) -> None:
     settings = get_settings()
+    if not settings.can_send_codes:
+        logger.error("No SMTP server configured; an email was not sent")  # never log a code in production
+        return
     if not settings.smtp_host:
-        # Development only: production refuses to start without an SMTP server.
         logger.warning("No SMTP server configured; email for %s: %s", to, body)
         return
     message = EmailMessage()

@@ -17,5 +17,10 @@ class ModelUnavailable(AppError):
         super().__init__(503, "model_unavailable", message)
 
 
+class ModelBusy(ModelUnavailable):
+    def __init__(self) -> None:
+        super().__init__("The assistant has reached its usage limit. Please try again later.")
+
+
 def not_found(what: str) -> AppError:
     return AppError(404, "not_found", f"{what} not found.")

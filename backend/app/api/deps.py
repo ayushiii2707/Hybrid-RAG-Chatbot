@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.errors import AppError
 
 Db = Annotated[Session, Depends(get_db)]
+DAY = 24 * 3600
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -45,7 +46,14 @@ def limit_auth(request: Request, db: Db) -> None:
 
 
 def limit_chat(user: CurrentUser, db: Db) -> None:
-    enforce(db, f"chat:{user.id}", get_settings().chat_requests_per_minute)
+    settings = get_settings()
+    enforce(db, f"chat:{user.id}", settings.chat_requests_per_minute)
+    if settings.site_questions_per_day:
+        try:
+            enforce(db, "site:questions", settings.site_questions_per_day, DAY)
+        except AppError as exc:
+            message = "This site has answered as many questions as it can today. Please come back tomorrow."
+            raise AppError(429, "site_limit", message, exc.headers) from exc
 
 
 def limit_uploads(user: CurrentUser, db: Db) -> None:

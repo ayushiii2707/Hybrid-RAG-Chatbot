@@ -3,7 +3,7 @@
 import re
 import secrets
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,7 +32,9 @@ class Settings(BaseSettings):
     password_min_length: int = 10
     refresh_reuse_grace_seconds: int = 10
 
-    # Email. Without a host, messages go to the server log and production refuses to start.
+    # Email. Without a host, messages go to the server log and production refuses to start, unless
+    # ALLOW_NO_EMAIL accepts that nobody can reset a forgotten password.
+    allow_no_email: bool = False
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
@@ -47,6 +49,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 20
     max_documents_per_user: int = 500
     max_pages_per_document: int = 1000
+    max_passages_per_document: int = 10_000
+    # For the whole site, to protect a small hosting plan. 0 means no limit.
+    site_questions_per_day: int = 0
+    site_passages_per_day: int = 0
 
     # Language model. "ollama" uses its native API; "openai" works with vLLM, llama.cpp, LM Studio, etc.
     llm_provider: Literal["ollama", "openai", "fake"] = "ollama"
@@ -58,13 +64,22 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.2
     llm_timeout_seconds: float = 120
     llm_max_concurrency: int = 4
+    # Extra fields for an OpenAI-compatible server, as JSON, such as {"reasoning_effort": "low"}.
+    llm_extra_body: dict[str, Any] = {}
+    # Added to every length limit for models that think before they answer.
+    llm_thinking_tokens: int = 0
+    # With an OpenAI-compatible server: answers instead when the first model's usage limit is reached.
+    llm_fallback_model: str = ""
 
-    # Embeddings
-    embedding_provider: Literal["ollama", "openai", "fake"] = "ollama"
+    # Embeddings. "onnx" runs the model inside this server, for hosts without a model server.
+    embedding_provider: Literal["ollama", "openai", "onnx", "fake"] = "ollama"
     embedding_base_url: str = "http://localhost:11434"
     embedding_api_key: SecretStr = SecretStr("")
     embedding_model: str = "qwen3-embedding:0.6b"
     embedding_dimensions: int = 1024
+    embedding_repo: str = "onnx-community/Qwen3-Embedding-0.6B-ONNX"
+    embedding_revision: str = "c25a394dd583836952667c12f008335071b3f43d"
+    embedding_file: str = "onnx/model_q4f16.onnx"
     # Passages are short; a larger window only reserves memory (2.4 GB instead of under 1 GB).
     embedding_context_tokens: int = 2048
     embedding_query_prefix: str = (
@@ -108,6 +123,9 @@ class Settings(BaseSettings):
 
     # Background work
     run_worker_in_api: bool = True
+    # For hosts that stop the server between requests: files are read while the upload waits.
+    ingest_during_upload: bool = False
+    parse_timeout_seconds: int = 600
     worker_poll_seconds: float = 1.0
     ingestion_max_attempts: int = 3
     ingestion_stale_minutes: int = 15
@@ -136,8 +154,10 @@ class Settings(BaseSettings):
         if self.environment == "production":
             if len(key) < 32:
                 raise ValueError("JWT_SECRET must be set to at least 32 characters in production")
-            if not self.smtp_host:
+            if not self.smtp_host and not self.allow_no_email:
                 raise ValueError("SMTP_HOST must be set in production so password resets can be delivered")
+            if not self.smtp_host and self.require_email_verification:
+                raise ValueError("REQUIRE_EMAIL_VERIFICATION needs SMTP_HOST")
             if "fake" in (self.llm_provider, self.embedding_provider, self.reranker_provider):
                 raise ValueError("Fake models are for tests only")
         elif not key:
@@ -148,6 +168,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def can_send_codes(self) -> bool:
+        """Outside production the server log stands in for a mailbox."""
+        return bool(self.smtp_host) or not self.is_production
 
 
 @lru_cache
