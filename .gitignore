@@ -1,81 +1,34 @@
-# Python environment and caches
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 .venv/
 venv/
-ENV/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
-.mypy_cache/
+*.egg-info/
 
-# Node.js / frontend dependencies and builds
+# Node
 node_modules/
-frontend/node_modules/
 dist/
-build/
-.npm
+coverage/
 .eslintcache
 
-# Environment configurations (secrets)
+# Settings with passwords
 .env
 .env.*
 !.env.example
-backend/.env
-backend/.env.*
 
-# Databases & local SQLite files
+# Local files
 *.db
 *.sqlite
-chatbot.db
-backend/chatbot.db
-test_prod.db
-
-# Logs
-logs/
-backend/logs/
 *.log
-
-# OS metadata files
+*.local
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# IDE settings and editors
 .idea/
 .vscode/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.swp
 
-# Python virtual environments (additional common patterns)
-env/
-.env/
-htmlcov/
-.tox/
-.nox/
-.cache/
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints/
-
-# Poetry/Pipenv lock files (if you decide to use them later)
-Pipfile.lock
-poetry.lock
-
-# Vite / Frontend build artifacts (extra fallback)
-*.local
-.replit
-
-
-# FAISS binary index (regenerated from DB on startup)
-backend/embeddings/faiss_index.bin
-backend/embeddings/metadata.json
+# Documents that must never be published
+private-data/
