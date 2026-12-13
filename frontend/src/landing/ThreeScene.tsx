@@ -132,6 +132,10 @@ function webGLAvailable(): boolean {
   }
 }
 
+// Checked once: each check takes one of the few WebGL contexts a page may have, and when those run out the
+// browser stops the oldest, which is the scene itself.
+const hasWebGL = webGLAvailable();
+
 interface Props {
   theme: "dark" | "light";
   /** Draws a single frame instead of animating. */
@@ -139,7 +143,7 @@ interface Props {
 }
 
 export default function ThreeScene({ theme, still }: Props) {
-  if (!webGLAvailable()) return null;
+  if (!hasWebGL) return null;
   return (
     <Canvas
       frameloop={still ? "demand" : "always"}
